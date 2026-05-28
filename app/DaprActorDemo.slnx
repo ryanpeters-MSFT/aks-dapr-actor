@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ActorContracts/ActorContracts.csproj" />
+  <Project Path="CounterActorService/CounterActorService.csproj" />
+  <Project Path="FrontendApi/FrontendApi.csproj" />
+  <Project Path="GreetingActorService/GreetingActorService.csproj" />
+</Solution>
