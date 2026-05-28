@@ -99,7 +99,7 @@ This deployment includes:
 - the `default` namespace
 - a `LoadBalancer` service named `frontendapi`
 
-Under the covers, `deploy.ps1` applies `aks/manifests/actorstatestore.yaml` directly and streams the rendered `aks/manifests/actor-demo.yaml` into `kubectl apply -f -` after replacing `__LOGIN_SERVER__` with `<acr>.azurecr.io`.
+Under the covers, `deploy.ps1` streams the rendered `aks/demo.yaml` into `kubectl apply -f -` after replacing `__LOGIN_SERVER__` with `<acr>.azurecr.io`. The manifest starts with the Dapr `actorstatestore` component and then defines the Redis, actor-service, and frontend resources.
 
 ## 4. Call the demo
 
@@ -132,5 +132,4 @@ If the external IP is pending, wait a few minutes and run the `kubectl get svc` 
 - `aks/setup.ps1` AKS and ACR provisioning
 - `aks/build-images.ps1` ACR image builds
 - `aks/deploy.ps1` Kubernetes deployment
-- `aks/manifests/actor-demo.yaml` Kubernetes resources for the demo
-- `aks/manifests/actorstatestore.yaml` Dapr actor state store component
+- `aks/demo.yaml` Kubernetes resources for the demo

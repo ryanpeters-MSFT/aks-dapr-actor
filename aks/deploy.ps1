@@ -3,12 +3,11 @@ param(
 )
 
 $loginServer = "$acr.azurecr.io"
-$manifestPath = ".\aks\manifests\actor-demo.yaml"
+$manifestPath = ".\aks\demo.yaml"
 $manifest = Get-Content $manifestPath -Raw
 $manifest = $manifest.Replace("__LOGIN_SERVER__", $loginServer)
 
 # apply the demo resources
-kubectl apply -f .\aks\manifests\actorstatestore.yaml
 $manifest | kubectl apply -f -
 
 # wait for the workloads to be ready
