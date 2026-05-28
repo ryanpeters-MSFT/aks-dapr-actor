@@ -63,9 +63,9 @@ Current defaults:
 This script runs these ACR builds:
 
 ```powershell
-az acr build -r <acrName> -g <group> -t counteractorservice:latest -f CounterActorService/Dockerfile .\app
-az acr build -r <acrName> -g <group> -t greetingactorservice:latest -f GreetingActorService/Dockerfile .\app
-az acr build -r <acrName> -g <group> -t frontendapi:latest -f FrontendApi/Dockerfile .\app
+az acr build -r <acrName> -g <group> -t counteractorservice:latest -f app\CounterActorService\Dockerfile .\app
+az acr build -r <acrName> -g <group> -t greetingactorservice:latest -f app\GreetingActorService\Dockerfile .\app
+az acr build -r <acrName> -g <group> -t frontendapi:latest -f app\FrontendApi\Dockerfile .\app
 ```
 
 ## 3. Deploy the actor workloads and expose the API
@@ -99,6 +99,13 @@ This deployment includes:
 - the `default` namespace
 - a `LoadBalancer` service named `frontendapi`
 
+Current replica counts in `aks/demo.yaml`:
+
+- `redis`: `1`
+- `counteractorservice`: `3`
+- `greetingactorservice`: `3`
+- `frontendapi`: `3`
+
 Under the covers, `deploy.ps1` streams the rendered `aks/demo.yaml` into `kubectl apply -f -` after replacing `__LOGIN_SERVER__` with `<acr>.azurecr.io`. The manifest starts with the Dapr `actorstatestore` component and then defines the Redis, actor-service, and frontend resources.
 
 ## 4. Call the demo
@@ -123,6 +130,34 @@ Invoke-RestMethod -Method Get -Uri "http://$ip/demo/demo1"
 
 If the external IP is pending, wait a few minutes and run the `kubectl get svc` command again.
 
+## 5. View logs
+
+You can view logs across multiple pods by using a Kubernetes label selector with `kubectl logs`.
+
+This repo also includes a helper script that aggregates the application-container logs for the two actor services across replicas:
+
+```powershell
+.\aks\logs.ps1
+```
+
+The script follows logs continuously and uses a fixed tail size of 100 lines for:
+
+- `counteractorservice`
+- `greetingactorservice`
+
+To watch the actor flow across both actor services and their Dapr sidecars:
+
+```powershell
+kubectl logs -l "app in (counteractorservice,greetingactorservice)" --all-containers=true --tail=200 -f --max-log-requests=10
+```
+
+If you only want the application containers:
+
+```powershell
+kubectl logs -l "app in (counteractorservice,greetingactorservice)" -c counteractorservice --tail=200
+kubectl logs -l "app in (greetingactorservice)" -c greetingactorservice --tail=200
+```
+
 ## Project layout
 
 - `app/ActorContracts` shared actor interfaces and records
@@ -132,4 +167,5 @@ If the external IP is pending, wait a few minutes and run the `kubectl get svc` 
 - `aks/setup.ps1` AKS and ACR provisioning
 - `aks/build-images.ps1` ACR image builds
 - `aks/deploy.ps1` Kubernetes deployment
+- `aks/logs.ps1` aggregated actor application logs across replicas
 - `aks/demo.yaml` Kubernetes resources for the demo
