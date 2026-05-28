@@ -3,14 +3,13 @@ param(
     [string]$acr = "aksdapracr"
 )
 
-$repoRoot = Split-Path $PSScriptRoot -Parent
-$appPath = Join-Path $repoRoot "app"
+$appPath = ".\app"
 
 # build and push the counter actor image
-az acr build -r $acr -g $group -t "counteractorservice:latest" -f "CounterActorService/Dockerfile" $appPath
+az acr build -r $acr -g $group -t "counteractorservice:latest" -f "app\CounterActorService\Dockerfile" $appPath
 
 # build and push the greeting actor image
-az acr build -r $acr -g $group -t "greetingactorservice:latest" -f "GreetingActorService/Dockerfile" $appPath
+az acr build -r $acr -g $group -t "greetingactorservice:latest" -f "app\GreetingActorService\Dockerfile" $appPath
 
 # build and push the frontend api image
-az acr build -r $acr -g $group -t "frontendapi:latest" -f "FrontendApi/Dockerfile" $appPath
+az acr build -r $acr -g $group -t "frontendapi:latest" -f "app\FrontendApi\Dockerfile" $appPath

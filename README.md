@@ -29,7 +29,17 @@ The script does the following:
 - creates the resource group
 - creates the ACR used to store the demo images
 - creates the AKS cluster and attaches the ACR
+- merges the cluster credentials into the local kubeconfig
 - enables the Dapr AKS extension
+
+Current defaults:
+
+- resource group: `rg-aks-dapr-actor`
+- location: `eastus2`
+- cluster: `aksdapractor`
+- ACR: `aksdapracr`
+- node count: `2`
+- node size: `Standard_B4ms`
 
 ## 2. Build and push the container images
 
@@ -44,6 +54,11 @@ If you want to target a different registry name explicitly:
 ```powershell
 .\aks\build-images.ps1 -group rg-aks-dapr-actor -acr aksdapracr
 ```
+
+Current defaults:
+
+- resource group: `rg-aks-dapr-actor`
+- ACR: `aksdapracr`
 
 This script runs these ACR builds:
 
@@ -64,8 +79,16 @@ Deploy the manifests and create the public load balancer service:
 Optional parameters:
 
 ```powershell
-.\aks\deploy.ps1 -group rg-aks-dapr-actor -cluster aksdapractor -acr aksdapracr
+.\aks\deploy.ps1 -acr aksdapracr
 ```
+
+This script assumes your current `kubectl` context already points at the AKS cluster. After running `setup.ps1`, that context is already configured.
+
+Current defaults:
+
+- ACR: `aksdapracr`
+- image host format: `<acr>.azurecr.io`
+- namespace: `default`
 
 This deployment includes:
 
@@ -75,6 +98,8 @@ This deployment includes:
 - the frontend API
 - the `default` namespace
 - a `LoadBalancer` service named `frontendapi`
+
+Under the covers, `deploy.ps1` applies `aks/manifests/actorstatestore.yaml` directly and streams the rendered `aks/manifests/actor-demo.yaml` into `kubectl apply -f -` after replacing `__LOGIN_SERVER__` with `<acr>.azurecr.io`.
 
 ## 4. Call the demo
 

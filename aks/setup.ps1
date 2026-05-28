@@ -27,4 +27,4 @@ az aks create -n $cluster -g $group -l $location --node-count $nodeCount --node-
 az aks get-credentials -n $cluster -g $group --overwrite-existing
 
 # enable the dapr extension on the cluster
-az k8s-extension create -n dapr -g $group --cluster-name $cluster --cluster-type managedClusters --extension-type Microsoft.Dapr --scope cluster --release-train stable --auto-upgrade-minor-version true
+'N' | az k8s-extension create -n dapr -g $group --cluster-name $cluster --cluster-type managedClusters --extension-type Microsoft.Dapr --scope cluster --release-train stable --auto-upgrade-minor-version true

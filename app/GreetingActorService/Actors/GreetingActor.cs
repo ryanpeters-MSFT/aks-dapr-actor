@@ -27,10 +27,12 @@ public sealed class GreetingActor(ActorHost host) : Actor(host), IGreetingActor
         var totalGreetings = await GetTotalGreetingsAsync();
         var lastMessage = await StateManager.TryGetStateAsync<string>(LastMessageStateName);
 
-        return new GreetingSnapshot(
-            lastName.HasValue ? lastName.Value : null,
-            totalGreetings,
-            lastMessage.HasValue ? lastMessage.Value : string.Empty);
+        return new GreetingSnapshot
+        {
+            LastName = lastName.HasValue ? lastName.Value : null,
+            TotalGreetings = totalGreetings,
+            LastMessage = lastMessage.HasValue ? lastMessage.Value : string.Empty
+        };
     }
 
     private async Task<int> GetTotalGreetingsAsync()
